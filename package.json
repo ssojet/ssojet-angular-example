@@ -1,0 +1,43 @@
+{
+  "name": "ssojet-angular-example",
+  "private": true,
+  "description": "Example Angular app with enterprise SSO login: @ssojet/angular in the browser, NestJS + @ssojet/nestjs on the server.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c blue,magenta \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "tsx watch --env-file=.env server/main.ts",
+    "dev:web": "ng serve --proxy-config proxy.conf.json",
+    "build": "ng build",
+    "start": "node --env-file=.env --import tsx server/main.ts",
+    "typecheck": "tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.server.json --noEmit",
+    "test:e2e": "ng build && playwright test"
+  },
+  "dependencies": {
+    "@angular/common": "^22.3.2",
+    "@angular/compiler": "^22.3.2",
+    "@angular/core": "^22.3.2",
+    "@angular/platform-browser": "^22.3.2",
+    "@angular/router": "^22.3.2",
+    "@nestjs/common": "^12.6.3",
+    "@nestjs/core": "^12.6.3",
+    "@nestjs/platform-express": "^12.6.3",
+    "@ssojet/angular": "^0.1.0",
+    "@ssojet/nestjs": "^0.1.0",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "tslib": "^2.8.1"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.3.0",
+    "@angular/cli": "^22.3.0",
+    "@angular/compiler-cli": "^22.3.2",
+    "@playwright/test": "^1.50.0",
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.10.0",
+    "concurrently": "^9.0.0",
+    "jose": "^6.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "~6.0.0"
+  }
+}

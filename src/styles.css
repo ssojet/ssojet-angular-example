@@ -1,0 +1,14 @@
+:root { font-family: system-ui, sans-serif; color: #111; background: #f6f6f7; }
+body { margin: 0; }
+header { display: flex; gap: 24px; align-items: center; padding: 12px 24px; background: #fff; border-bottom: 1px solid #ddd; flex-wrap: wrap; }
+.brand { font-weight: 600; color: inherit; text-decoration: none; }
+nav { display: flex; gap: 16px; }
+.account { margin-left: auto; display: flex; gap: 12px; align-items: center; }
+main { max-width: 720px; margin: 32px auto; padding: 0 24px; }
+button { font: inherit; padding: 8px 14px; border-radius: 6px; border: 1px solid #111; background: #111; color: #fff; cursor: pointer; }
+form { display: grid; gap: 8px; max-width: 360px; }
+input { font: inherit; padding: 8px 10px; border: 1px solid #bbb; border-radius: 6px; }
+.muted { color: #666; }
+.error { color: #b00020; }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
+dt { color: #666; }
