@@ -19,7 +19,8 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-          cache: npm
+      # Until an SDK release this app needs is on npm, build it from its repo.
+      - run: node scripts/use-unreleased-sdks.mjs
       # npm install until the lockfile is committed (after the SDK releases are on npm).
       - run: npm install
       - run: npm run typecheck
