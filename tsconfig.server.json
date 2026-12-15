@@ -7,5 +7,5 @@
     "module": "nodenext",
     "moduleResolution": "nodenext"
   },
-  "include": ["server/**/*.ts", "e2e/**/*.ts", "playwright.config.ts"]
+  "include": ["server/**/*.ts", "e2e/**/*.ts", "demo/**/*.ts", "playwright.config.ts"]
 }

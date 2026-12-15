@@ -47,11 +47,16 @@ function securityHeaders(_req: Request, res: Response, next: NextFunction) {
  * The NestJS app. With `webRoot` (the Angular production build) it also
  * serves the app itself, so browser, /auth and /api share one origin.
  */
-export async function createApp(webRoot?: string): Promise<NestExpressApplication> {
+export async function createApp(
+  webRoot?: string,
+  /** Extra routes, registered before the app shell fallback (the demo uses this). */
+  configure?: (app: NestExpressApplication) => void,
+): Promise<NestExpressApplication> {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     logger: ['error', 'warn'],
   })
   app.use(securityHeaders)
+  configure?.(app)
   if (webRoot && existsSync(webRoot)) {
     app.useStaticAssets(webRoot, { index: false })
     // Angular routes (/dashboard, ...) load the app shell.
