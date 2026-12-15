@@ -11,6 +11,7 @@ import { SSOJetAuthService } from '@ssojet/angular'
       <nav>
         <a routerLink="/">Home</a>
         <a routerLink="/dashboard">Dashboard</a>
+        <a routerLink="/team">Team</a>
       </nav>
       <div class="account">
         @if (auth.isLoading()) {

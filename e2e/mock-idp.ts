@@ -15,7 +15,12 @@ export const IDP_DOMAIN = 'e2e-idp.test'
 export const ISSUER = `https://${IDP_DOMAIN}/`
 export const CLIENT_ID = 'e2e-client'
 export const CLIENT_SECRET = 'e2e-client-secret'
-export const USER: MockUser = { sub: 'user-42', email: 'ada@acme.test', name: 'Ada Lovelace', tenant_id: 'acme' }
+export const USER: MockUser = {
+  sub: '64b0000000000000000000a1',
+  email: 'ada@acme.test',
+  name: 'Ada Lovelace',
+  tenant_id: 'acme',
+}
 
 export interface MockUser {
   sub: string

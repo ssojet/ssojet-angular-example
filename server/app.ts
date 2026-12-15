@@ -6,6 +6,7 @@ import { NestFactory } from '@nestjs/core'
 import type { NestExpressApplication } from '@nestjs/platform-express'
 import { CurrentUser, SSOJetAuthGuard, SSOJetModule, type UserClaims } from '@ssojet/nestjs'
 import type { NextFunction, Request, Response } from 'express'
+import { OrgsController, TeamController } from './team.js'
 
 @Controller('api')
 class ApiController {
@@ -27,7 +28,7 @@ class ApiController {
   // and SSOJET_SESSION_ENCRYPTION_KEY, and serves /auth/login, /auth/callback,
   // /auth/logout and /auth/session.
   imports: [SSOJetModule.forRoot()],
-  controllers: [ApiController],
+  controllers: [ApiController, OrgsController, TeamController],
 })
 class AppModule {}
 
@@ -44,6 +45,25 @@ function securityHeaders(_req: Request, res: Response, next: NextFunction) {
 }
 
 /**
+ * Refuses API writes that come from another site (CSRF). Browsers send
+ * Origin on every POST and DELETE; the session cookie is SameSite=Lax as
+ * well, so this is defence in depth.
+ */
+function sameOriginWrites(req: Request, res: Response, next: NextFunction) {
+  const write = !['GET', 'HEAD', 'OPTIONS'].includes(req.method)
+  if (!write || !req.path.startsWith('/api/')) return next()
+  const expected = new URL(process.env.APP_BASE_URL ?? 'http://localhost').origin
+  const origin = req.headers.origin
+  const site = req.headers['sec-fetch-site']
+  const crossSite = origin ? origin !== expected : site !== undefined && site !== 'same-origin'
+  if (crossSite) {
+    res.status(403).json({ error: 'cross_site_request' })
+    return
+  }
+  next()
+}
+
+/**
  * The NestJS app. With `webRoot` (the Angular production build) it also
  * serves the app itself, so browser, /auth and /api share one origin.
  */
@@ -56,6 +76,7 @@ export async function createApp(
     logger: ['error', 'warn'],
   })
   app.use(securityHeaders)
+  app.use(sameOriginWrites)
   configure?.(app)
   if (webRoot && existsSync(webRoot)) {
     app.useStaticAssets(webRoot, { index: false })
