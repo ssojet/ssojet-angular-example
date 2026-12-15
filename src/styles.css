@@ -12,3 +12,21 @@ input { font: inherit; padding: 8px 10px; border: 1px solid #bbb; border-radius:
 .error { color: #b00020; }
 dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
 dt { color: #666; }
+select { font: inherit; padding: 8px 10px; border: 1px solid #bbb; border-radius: 6px; background: #fff; }
+.row { display: flex; gap: 12px; align-items: center; margin-bottom: 16px; }
+.card { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 16px 20px; margin: 16px 0; }
+.card h2 { margin-top: 0; font-size: 1.1rem; }
+summary { cursor: pointer; font-weight: 600; }
+details form { margin-top: 12px; }
+form.inline { display: flex; gap: 8px; max-width: none; flex-wrap: wrap; }
+form.inline input { flex: 1; min-width: 200px; }
+table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #eee; }
+th { color: #666; font-weight: 500; }
+.actions { white-space: nowrap; text-align: right; }
+.actions button { margin-left: 6px; padding: 4px 10px; }
+button.ghost { background: #fff; color: #111; border-color: #bbb; }
+button.danger { background: #b00020; border-color: #b00020; }
+button:disabled { opacity: 0.5; cursor: default; }
+.ok { color: #0a7a3d; }
+.small { font-size: 0.85rem; }

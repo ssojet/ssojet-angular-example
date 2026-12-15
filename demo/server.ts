@@ -4,6 +4,7 @@ import { resolve } from 'node:path'
 import type { NextFunction, Request, Response } from 'express'
 import { createApp } from '../server/app.js'
 import { CLIENT_ID, CLIENT_SECRET, encodeCode, IDP_DOMAIN, installMockIdp, type MockUser } from '../e2e/mock-idp.js'
+import { installTeamData, TEAM_USERS } from '../e2e/team-data.js'
 
 /**
  * Demo mode: the whole example on one port, with no SSOJet account.
@@ -25,10 +26,7 @@ process.env.SSOJET_CLIENT_SECRET = CLIENT_SECRET
 process.env.SSOJET_SESSION_ENCRYPTION_KEY = randomBytes(32).toString('base64url')
 process.env.APP_BASE_URL = APP
 
-const USERS: MockUser[] = [
-  { sub: 'user-ada', email: 'ada@acme.test', name: 'Ada Lovelace', tenant_id: 'acme' },
-  { sub: 'user-grace', email: 'grace@globex.test', name: 'Grace Hopper', tenant_id: 'globex' },
-]
+const USERS: MockUser[] = [TEAM_USERS.ada, TEAM_USERS.bob, TEAM_USERS.grace, TEAM_USERS.ken]
 
 const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
@@ -77,7 +75,7 @@ function authorize(req: Request, res: Response) {
     const code = encodeCode({ nonce: q.get('nonce')!, challenge: q.get('code_challenge')!, redirectUri, user })
     const match = hintDomain !== '' && user.email.endsWith(`@${hintDomain}`)
     return `<a class="user${match ? ' hint' : ''}" href="${esc(back({ code }))}">
-<strong>${esc(user.name)}</strong><br><small>${esc(user.email)} · organization: ${esc(user.tenant_id)}</small></a>`
+<strong>${esc(user.name)}</strong><br><small>${esc(user.email)}${user.tenant_id ? ` · organization: ${esc(user.tenant_id)}` : ''}</small></a>`
   }).join('')
 
 
@@ -97,6 +95,7 @@ if (!existsSync(webRoot)) {
 }
 
 await installMockIdp({ authorizationEndpoint: SIGN_IN })
+installTeamData()
 const app = await createApp(webRoot, (a) =>
   a.use('/sso/authorize', (req: Request, res: Response, next: NextFunction) =>
     req.method === 'GET' ? authorize(req, res) : next(),
