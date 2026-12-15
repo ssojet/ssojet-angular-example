@@ -15,20 +15,34 @@ export const IDP_DOMAIN = 'e2e-idp.test'
 export const ISSUER = `https://${IDP_DOMAIN}/`
 export const CLIENT_ID = 'e2e-client'
 export const CLIENT_SECRET = 'e2e-client-secret'
-export const USER = { sub: 'user-42', email: 'ada@acme.test', name: 'Ada Lovelace', tenant_id: 'acme' }
+export const USER: MockUser = { sub: 'user-42', email: 'ada@acme.test', name: 'Ada Lovelace', tenant_id: 'acme' }
+
+export interface MockUser {
+  sub: string
+  email: string
+  name: string
+  tenant_id: string
+}
 
 /** What the browser-side mock packs into the authorization code. */
 export interface CodePayload {
   nonce: string
   challenge: string
   redirectUri: string
+  /** Who signed in; defaults to USER. */
+  user?: MockUser
 }
 
 export function encodeCode(p: CodePayload): string {
   return Buffer.from(JSON.stringify(p)).toString('base64url')
 }
 
-export async function installMockIdp(): Promise<void> {
+export interface MockIdpOptions {
+  /** Where the browser is sent to sign in. Default: the provider's own (unreachable) URL. */
+  authorizationEndpoint?: string
+}
+
+export async function installMockIdp(options: MockIdpOptions = {}): Promise<void> {
   const { publicKey, privateKey } = await generateKeyPair('RS256')
   const jwk = { ...(await exportJWK(publicKey)), kid: 'e2e', alg: 'RS256', use: 'sig' }
   const used = new Set<string>()
@@ -43,7 +57,7 @@ export async function installMockIdp(): Promise<void> {
     if (url.pathname === '/.well-known/openid-configuration') {
       return json({
         issuer: ISSUER,
-        authorization_endpoint: `${ISSUER}oauth2/authorize`,
+        authorization_endpoint: options.authorizationEndpoint ?? `${ISSUER}oauth2/authorize`,
         token_endpoint: `${ISSUER}oauth2/token`,
         jwks_uri: `${ISSUER}.well-known/jwks.json`,
       })
@@ -77,11 +91,12 @@ export async function installMockIdp(): Promise<void> {
       }
 
       const now = Math.floor(Date.now() / 1000)
-      const idToken = await new SignJWT({ ...USER, nonce: payload.nonce })
+      const user = payload.user ?? USER
+      const idToken = await new SignJWT({ ...user, nonce: payload.nonce })
         .setProtectedHeader({ alg: 'RS256', kid: 'e2e' })
         .setIssuer(ISSUER)
         .setAudience(CLIENT_ID)
-        .setSubject(USER.sub)
+        .setSubject(user.sub)
         .setIssuedAt(now)
         .setExpirationTime(now + 3600)
         .sign(privateKey)

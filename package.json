@@ -11,7 +11,8 @@
     "build": "ng build",
     "start": "node --env-file=.env --import tsx server/main.ts",
     "typecheck": "tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.server.json --noEmit",
-    "test:e2e": "ng build && playwright test"
+    "test:e2e": "ng build && playwright test",
+    "demo": "ng build && tsx demo/server.ts"
   },
   "dependencies": {
     "@angular/common": "^22.3.2",
