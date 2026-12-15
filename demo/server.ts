@@ -10,14 +10,14 @@ import { CLIENT_ID, CLIENT_SECRET, encodeCode, IDP_DOMAIN, installMockIdp, type 
  *
  * The real NestJS backend and the real SDKs run unchanged. Only SSOJet is
  * simulated: its server-side endpoints (discovery, token, keys) by the same
- * mock the end-to-end tests use, and its sign-in page by /demo-sso/authorize
+ * mock the end-to-end tests use, and its sign-in page by /sso/authorize
  * below, which lets you pick who to sign in as.
  *
  * Never use this for anything but trying the example locally.
  */
 const PORT = Number(process.env.DEMO_PORT ?? 4300)
 const APP = `http://localhost:${PORT}`
-const SIGN_IN = `${APP}/demo-sso/authorize`
+const SIGN_IN = `${APP}/sso/authorize`
 
 process.env.SSOJET_DOMAIN = IDP_DOMAIN
 process.env.SSOJET_CLIENT_ID = CLIENT_ID
@@ -38,12 +38,10 @@ function page(title: string, body: string): string {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 body{font-family:system-ui,sans-serif;max-width:560px;margin:48px auto;padding:0 16px;color:#1a1a2e}
-.note{background:#fff7e0;border:1px solid #f0d58a;border-radius:8px;padding:10px 14px;font-size:14px}
 a.user{display:block;border:1px solid #ccd;border-radius:8px;padding:12px 16px;margin:10px 0;text-decoration:none;color:inherit}
 a.user:hover,a.user.hint{border-color:#4f46e5;background:#f3f2ff}
 a.cancel{color:#b00020}
 small{color:#556}
-table{font-size:13px;border-collapse:collapse;margin-top:8px}td{padding:2px 8px;vertical-align:top;word-break:break-all}
 </style></head><body>${body}</body></html>`
 }
 
@@ -79,36 +77,30 @@ function authorize(req: Request, res: Response) {
     const code = encodeCode({ nonce: q.get('nonce')!, challenge: q.get('code_challenge')!, redirectUri, user })
     const match = hintDomain !== '' && user.email.endsWith(`@${hintDomain}`)
     return `<a class="user${match ? ' hint' : ''}" href="${esc(back({ code }))}">
-<strong>${esc(user.name)}</strong><br><small>${esc(user.email)} · organization: ${esc(user.tenant_id)}${match ? ' · matches the email you typed' : ''}</small></a>`
+<strong>${esc(user.name)}</strong><br><small>${esc(user.email)} · organization: ${esc(user.tenant_id)}</small></a>`
   }).join('')
 
-  const shown = ['client_id', 'response_type', 'scope', 'code_challenge_method', 'login_hint', 'redirect_uri']
-    .filter((k) => q.has(k))
-    .map((k) => `<tr><td>${esc(k)}</td><td>${esc(q.get(k)!)}</td></tr>`)
-    .join('')
 
   res.type('html').send(
     page(
-      'Demo sign-in',
-      `<p class="note"><strong>Demo mode.</strong> This page stands in for SSOJet and your customer's identity provider. Everything else, Angular, NestJS and both SDKs, is the real code.</p>
-<h1>Sign in as</h1>${users}
-<p><a class="cancel" href="${esc(back({ error: 'access_denied', error_description: 'The user cancelled' }))}">Cancel (the backend refuses the login safely with a 400 and never shows the provider's error text)</a></p>
-<details><summary><small>What the app sent</small></summary><table>${shown}</table></details>`,
+      'Sign in',
+      `<h1>Choose an account</h1>${users}
+<p><a class="cancel" href="${esc(back({ error: 'access_denied', error_description: 'The user cancelled' }))}">Cancel</a></p>`,
     ),
   )
 }
 
 const webRoot = resolve('dist/browser')
 if (!existsSync(webRoot)) {
-  console.error('No Angular build found. Run `npm run demo` (it builds first) or `npm run build`.')
+  console.error('No build found. Run `npm run build` first.')
   process.exit(1)
 }
 
 await installMockIdp({ authorizationEndpoint: SIGN_IN })
 const app = await createApp(webRoot, (a) =>
-  a.use('/demo-sso/authorize', (req: Request, res: Response, next: NextFunction) =>
+  a.use('/sso/authorize', (req: Request, res: Response, next: NextFunction) =>
     req.method === 'GET' ? authorize(req, res) : next(),
   ),
 )
 await app.listen(PORT)
-console.log(`\nSSOJet Angular + NestJS example, demo mode\n  Open ${APP}\n  (Sign-in is simulated. For real SSO, see "Run it" in the README.)\n`)
+console.log(`App running at ${APP}`)

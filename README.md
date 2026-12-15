@@ -17,7 +17,7 @@ npm install
 npm run demo                           # then open http://localhost:4300
 ```
 
-Demo mode runs the real Angular app, the real NestJS backend and both SDKs, and simulates only SSOJet: a local sign-in page (`/demo-sso/authorize`) lets you pick who to sign in as, or cancel. Try the login, the protected dashboard, the `/api/profile` call, logout, and typing `grace@globex.test` on the home page to see routing by email. The code is in `demo/server.ts`; never deploy it.
+Demo mode runs the real Angular app, the real NestJS backend and both SDKs, and simulates only SSOJet: a local sign-in page (`/sso/authorize`) lets you pick who to sign in as, or cancel. Try the login, the protected dashboard, the `/api/profile` call, logout, and typing `grace@globex.test` on the home page to see routing by email. The code is in `demo/server.ts`; never deploy it.
 
 ## Run it
 
